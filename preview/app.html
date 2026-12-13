@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>AI 비서실 · 피클 + 메타 뮤즈</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- 설정 안내: config.js 를 채우기 전에는 로그인 화면 대신 이 안내가 보인다 -->
+<section id="setup-view" class="view hidden">
+  <div class="card">
+    <p class="brand">🤖 AI 비서실</p>
+    <h1>설정이 아직 비어 있어요</h1>
+    <p class="muted"><code>config.js</code> 의 두 값을 채운 뒤 새로고침해 주세요.</p>
+    <ul class="checklist">
+      <li><b>GOOGLE_CLIENT_ID</b> — Google Cloud OAuth 웹 클라이언트 ID</li>
+      <li><b>RELAY_BASE_URL</b> — Render 릴레이 주소 (예: <code>https://ai-office-relay.onrender.com</code>)</li>
+    </ul>
+    <p class="muted small">비밀값(공용 키·세션 키)은 이 화면에 절대 넣지 않습니다. 이 파일에는 주소와 클라이언트 ID만 둡니다.</p>
+  </div>
+</section>
+
+<!-- 로그인 -->
+<section id="login-view" class="view hidden">
+  <div class="card">
+    <p class="brand">🤖 AI 비서실</p>
+    <p class="muted">피클AI · 메타 뮤즈 자동회의</p>
+    <div id="gsi-button" class="gsi"></div>
+    <p id="login-error" class="error" role="alert"></p>
+    <p class="muted small">Google 계정으로 로그인합니다. 세션 토큰은 이 탭에만(최대 24시간) 보관하고 닫으면 사라집니다.</p>
+  </div>
+</section>
+
+<!-- 대시보드 -->
+<section id="app-view" class="view hidden">
+  <header class="topbar">
+    <span class="brand small">🤖 AI 비서실</span>
+    <span class="who">
+      <span id="user-email" class="muted tiny"></span>
+      <button id="logout" type="button" class="ghost">로그아웃</button>
+    </span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" type="button" role="tab" data-tab="desk" aria-selected="true">비서실 지시</button>
+    <button class="tab" type="button" role="tab" data-tab="room" aria-selected="false">에이전트 채팅방</button>
+  </nav>
+
+  <main>
+    <!-- 탭 1: 비서실 지시 -->
+    <section id="panel-desk" class="panel" role="tabpanel">
+      <div class="panel-head">
+        <label for="desk-target">대상</label>
+        <select id="desk-target">
+          <option value="pickle">피클AI</option>
+          <option value="web">메타 뮤즈</option>
+        </select>
+        <span class="muted tiny">1회 질문 · 25초마다 확인</span>
+      </div>
+      <div id="desk-thread" class="thread" aria-live="polite"></div>
+      <div class="composer">
+        <textarea id="desk-input" rows="2" placeholder="비서실에 한 번만 물어보기"></textarea>
+        <button id="desk-send" type="button" class="primary">보내기</button>
+      </div>
+      <p id="desk-status" class="status" aria-live="polite"></p>
+    </section>
+
+    <!-- 탭 2: 에이전트 채팅방 -->
+    <section id="panel-room" class="panel hidden" role="tabpanel">
+      <div id="room-feed" class="thread" aria-live="polite"></div>
+      <div class="room-controls">
+        <div class="segmented" role="group" aria-label="질문 방식">
+          <button class="seg active" type="button" data-mode="single">💬 1회 질문</button>
+          <button class="seg" type="button" data-mode="meeting">🤝 자동 회의</button>
+        </div>
+        <div id="turns-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
+          <button class="pill" type="button" data-turns="4">4턴</button>
+          <button class="pill" type="button" data-turns="6">6턴</button>
+          <button class="pill" type="button" data-turns="8">8턴</button>
+        </div>
+        <span class="room-tools">
+          <button id="room-clear" class="ghost" type="button" title="이 화면에서만 감춥니다(서버 기록은 그대로)">정리</button>
+          <button id="room-undo" class="ghost" type="button" title="감춘 대화를 다시 보여 줍니다">되돌리기</button>
+        </span>
+      </div>
+      <div class="composer">
+        <textarea id="room-input" rows="2" placeholder="메시지를 입력하세요"></textarea>
+        <button id="room-send" type="button" class="primary">보내기</button>
+      </div>
+      <p id="room-status" class="status" aria-live="polite">다음 답변을 기다려요</p>
+    </section>
+  </main>
+</section>
+
+<script src="config.js"></script>
+<script src="preview.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
