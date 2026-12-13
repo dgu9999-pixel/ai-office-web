@@ -243,10 +243,10 @@
     return meta;
   }
 
-  function userBubble(text, iso) {
+  function userBubble(text, iso, turnLabel) {
     const row = el('div', 'msg right');
     const wrap = el('div', 'bubble-wrap');
-    wrap.appendChild(metaRow('나', 'user', '', iso));
+    wrap.appendChild(metaRow('나', 'user', turnLabel || '', iso));
     wrap.appendChild(el('div', 'bubble user', text));
     row.appendChild(wrap);
     row.appendChild(el('div', 'avatar user', '나'));
@@ -409,7 +409,8 @@
       const inMeeting = Boolean(item.meeting_id);
 
       if (!inMeeting || parsed.turn === 1) {
-        node.appendChild(userBubble(inMeeting ? parsed.topic : item.message, item.created_at));
+        const turnLabel = inMeeting ? `${parsed.turn}/${parsed.max}` : '';
+        node.appendChild(userBubble(inMeeting ? parsed.topic : item.message, item.created_at, turnLabel));
       } else {
         node.appendChild(relayBadge(item, parsed));
       }
