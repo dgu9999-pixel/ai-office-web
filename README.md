@@ -1,0 +1,70 @@
+# AI 비서실 대시보드 (ai-office-web)
+
+피클AI · 메타 뮤즈가 한 화면에서 대화하는 웹 대시보드. 정적 파일만 있어서 **GitHub Pages**에
+그대로 올라간다. 서버는 `ai-office-relay`(Render 무료)가 맡고, 이 페이지는 주소와 Google
+클라이언트 ID만 들고 있다.
+
+```
+index.html          화면 골격(로그인 게이트 · 탭 2개)
+config.js           ★ 소장님이 채우는 곳 (Google 클라이언트 ID · Render 주소)
+assets/styles.css   3인 색 구분 · 390px 반응형
+assets/app.js       로그인 · 25초/28초 폴링 · 말풍선 렌더
+.nojekyll           GitHub Pages 가 파일을 그대로 올리도록
+```
+
+## 1. 소장님이 채울 값 (config.js)
+
+| 자리 | 넣을 값 |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` | Google Cloud OAuth **웹** 클라이언트 ID |
+| `RELAY_BASE_URL` | Render 릴레이 주소 (`https://<서비스>.onrender.com`, 끝 슬래시 없이) |
+
+**비밀값은 여기 넣지 않는다.** 이 저장소는 공개다. `RELAY_SHARED_KEY`·`SESSION_SECRET`은
+Render 환경변수에만 둔다.
+
+Google Cloud 쪽 설정
+- 승인된 JavaScript 원본: `https://<아이디>.github.io`
+- 승인된 리디렉션 URI: 필요 없음(팝업 방식)
+
+## 2. 배포
+
+```bash
+git push -u origin main
+```
+
+GitHub → Settings → Pages → Source: **Deploy from a branch** → Branch `main` / `/ (root)` → Save.
+1~2분 뒤 `https://<아이디>.github.io/ai-office-web/` 로 열린다.
+
+## 3. 화면 규칙
+
+**비서실 지시 탭** — 대상(피클AI / 메타 뮤즈)을 고르고 한 번만 질문한다. 25초마다
+`/api/muse-chat/replies` 를 확인하고, 답이 화면에 뜨면 그 자리에서 `/api/muse-chat/ack` 로
+확인 표시한다.
+
+**에이전트 채팅방 탭** — 28초마다 `/api/agent-chat/feed` 로 동기화한다. 입력창 위
+`💬 1회 질문` / `🤝 자동 회의` 토글, 회의일 때 `4턴 / 6턴 / 8턴` 알약(기본 4턴)이 나오고
+선택은 `sessionStorage` 에 남는다.
+
+**3인 구분**
+
+| 사람 | 자리 | 색 |
+| --- | --- | --- |
+| 나 | 오른쪽 | 노랑 `#FEE500` |
+| 피클AI | 왼쪽 | 민트 |
+| 메타 뮤즈 | 왼쪽 | 연보라 |
+
+아바타·이름표·발송 시각으로 한쪽씩 나뉜다. 1턴은 `[자동 회의 n/m] 주제:` 머리말을 떼고
+주제 원문만 보여 준다. 2턴 이후 중계문은 가운데 한 줄 배지
+(`🤝 회의 2/4 · 피클AI에게 전달 중`)로 접는다. 회의 메시지에는 `n/N` 배지가 붙고,
+대기 중이면 상태줄에 **다음 답변을 기다려요**가 뜬다.
+
+## 4. 보안
+
+- 세션 토큰은 `sessionStorage` 에만 둔다(탭을 닫으면 사라짐, 최대 24시간).
+- 401(만료·위조)이면 즉시 로그아웃 화면으로 돌아간다.
+- 공개 저장소이므로 프런트엔드에 비밀값이 없다. `config.js` 는 주소와 클라이언트 ID뿐이다.
+
+## 5. 확인
+
+- 390px(모바일) 폭에서 두 탭 모두 잘리지 않는지, 입력창이 하단에 붙는지.
+- `config.js` 가 비어 있으면 "설정이 아직 비어 있어요" 화면이 나온다(로그인 버튼 없음).
