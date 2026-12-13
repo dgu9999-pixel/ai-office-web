@@ -35,6 +35,9 @@ git push -u origin main
 GitHub → Settings → Pages → Source: **Deploy from a branch** → Branch `main` / `/ (root)` → Save.
 1~2분 뒤 `https://<아이디>.github.io/ai-office-web/` 로 열린다.
 
+- 현재 주소: **https://dgu9999-pixel.github.io/ai-office-web/** (Pages 활성화·배포 완료)
+- 그 주소를 Render 의 `ALLOWED_ORIGINS` 와 Google Cloud 의 승인된 JavaScript 원본에 같이 넣는다.
+
 ## 3. 화면 규칙
 
 **비서실 지시 탭** — 대상(피클AI / 메타 뮤즈)을 고르고 한 번만 질문한다. 25초마다
