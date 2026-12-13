@@ -38,6 +38,9 @@ html, body {
   background: var(--bg);
 }
 
+/* 대시보드는 화면 높이에 고정하고, 스크롤은 스레드 안에서만 일어나게 한다. */
+#app-view { height: 100dvh; overflow: hidden; }
+
 /* ---------------------------------------------------------------- 로그인 */
 #login-view, #setup-view { justify-content: center; padding: 24px 18px; }
 

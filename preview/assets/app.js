@@ -274,10 +274,10 @@
     return row;
   }
 
-  function relayBadge(item, parsed) {
+  function relayBadge(item, turn, max) {
     const speaker = speakerOf(item.source);
     const label = item.status === 'done' ? '전달 완료' : '전달 중';
-    return el('div', 'relay-badge', `🤝 회의 ${parsed.turn}/${parsed.max} · ${speaker.name}에게 ${label}`);
+    return el('div', 'relay-badge', `🤝 회의 ${turn}/${max} · ${speaker.name}에게 ${label}`);
   }
 
   function emptyNode(text) {
@@ -323,7 +323,7 @@
       else node.appendChild(waitingBubble());
     });
 
-    if (atBottom) scrollToBottom(node);
+    if (atBottom) requestAnimationFrame(() => scrollToBottom(node));
     setStatus(ui.deskStatus, items.some((item) => item.status === 'pending'));
   }
 
@@ -407,19 +407,22 @@
     items.forEach((item) => {
       const parsed = splitMeeting(item.message);
       const inMeeting = Boolean(item.meeting_id);
+      // 턴 번호는 본문 머리말이 아니라 항목 필드를 먼저 믿는다(머리말이 빠져도 배지가 깨지지 않게).
+      const turn = item.turn_index || parsed.turn || 0;
+      const max = item.max_turns || parsed.max || 0;
 
-      if (!inMeeting || parsed.turn === 1) {
-        const turnLabel = inMeeting ? `${parsed.turn}/${parsed.max}` : '';
-        node.appendChild(userBubble(inMeeting ? parsed.topic : item.message, item.created_at, turnLabel));
+      if (!inMeeting || turn <= 1) {
+        const turnLabel = inMeeting && turn && max ? `${turn}/${max}` : '';
+        node.appendChild(userBubble(inMeeting ? (parsed.topic || item.message) : item.message, item.created_at, turnLabel));
       } else {
-        node.appendChild(relayBadge(item, parsed));
+        node.appendChild(relayBadge(item, turn, max));
       }
 
       if (item.status === 'done' && item.reply) node.appendChild(agentBubble(item, parsed));
       else node.appendChild(waitingBubble());
     });
 
-    if (atBottom) scrollToBottom(node);
+    if (atBottom) requestAnimationFrame(() => scrollToBottom(node));
     setStatus(ui.roomStatus, items.some((item) => item.status === 'pending'));
   }
 
