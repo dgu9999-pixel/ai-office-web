@@ -10,6 +10,15 @@
   --gemini-bg: #e0edff;
   --gemini-line: #8bbcf7;
   --gemini-ink: #12365f;
+  --instinct-bg: #fff3d6;
+  --instinct-line: #f0c160;
+  --instinct-ink: #5a4008;
+  --keyring-bg: #ffe3ea;
+  --keyring-line: #f096ac;
+  --keyring-ink: #6a1129;
+  --cue-bg: #d8f6ef;
+  --cue-line: #7dd3c0;
+  --cue-ink: #0a4a40;
   --ink: #1b1d21;
   --muted: #6b7280;
   --line: #e5e7eb;
@@ -164,6 +173,9 @@ main { flex: 1; display: flex; min-height: 0; }
 .avatar.pickle { background: var(--pickle-bg); color: var(--pickle-ink); border: 1px solid var(--pickle-line); }
 .avatar.muse { background: var(--muse-bg); color: var(--muse-ink); border: 1px solid var(--muse-line); }
 .avatar.gemini { background: var(--gemini-bg); color: var(--gemini-ink); border: 1px solid var(--gemini-line); }
+.avatar.instinct { background: var(--instinct-bg); color: var(--instinct-ink); border: 1px solid var(--instinct-line); }
+.avatar.keyring { background: var(--keyring-bg); color: var(--keyring-ink); border: 1px solid var(--keyring-line); }
+.avatar.cue { background: var(--cue-bg); color: var(--cue-ink); border: 1px solid var(--cue-line); }
 
 .bubble-wrap { display: flex; flex-direction: column; gap: 3px; max-width: min(78%, 380px); }
 .msg.right .bubble-wrap { align-items: flex-end; }
@@ -201,6 +213,28 @@ main { flex: 1; display: flex; min-height: 0; }
   color: var(--gemini-ink);
   border: 1px solid var(--gemini-line);
   border-left: 3px solid #3b82f6;
+  border-bottom-left-radius: 4px;
+}
+/* 인스팅트(호박) · 키링(로즈) · Cue(청록) — 여섯 멤버를 색으로 구분한다 */
+.bubble.instinct {
+  background: var(--instinct-bg);
+  color: var(--instinct-ink);
+  border: 1px solid var(--instinct-line);
+  border-left: 3px solid #f59e0b;
+  border-bottom-left-radius: 4px;
+}
+.bubble.keyring {
+  background: var(--keyring-bg);
+  color: var(--keyring-ink);
+  border: 1px solid var(--keyring-line);
+  border-left: 3px solid #f43f5e;
+  border-bottom-left-radius: 4px;
+}
+.bubble.cue {
+  background: var(--cue-bg);
+  color: var(--cue-ink);
+  border: 1px solid var(--cue-line);
+  border-left: 3px solid #14b8a6;
   border-bottom-left-radius: 4px;
 }
 .bubble.waiting { color: var(--muted); font-style: italic; background: #f8f9fa; border: 1px dashed var(--line); }
@@ -298,8 +332,17 @@ textarea:focus, select:focus, button:focus-visible {
 .seg.active { background: #111; color: #fff; }
 
 .pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
-.pills.agents { flex-basis: 100%; }
-.agent-pill.active { background: var(--gemini-bg); border-color: var(--gemini-line); color: var(--gemini-ink); }
+/* 참가자 알약은 6개라 좁은 화면(390px)에서 두 줄로 접힌다 */
+.pills.agents { flex-basis: 100%; row-gap: 6px; align-items: center; }
+.pills-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-right: 2px; }
+.agent-pill { padding: 7px 11px; }
+.agent-pill.active { font-weight: 800; }
+.agent-pill[data-member="pickle"].active { background: var(--pickle-bg); border-color: var(--pickle-line); color: var(--pickle-ink); }
+.agent-pill[data-member="gemini"].active { background: var(--gemini-bg); border-color: var(--gemini-line); color: var(--gemini-ink); }
+.agent-pill[data-member="agent-room"].active { background: var(--muse-bg); border-color: var(--muse-line); color: var(--muse-ink); }
+.agent-pill[data-member="instinct"].active { background: var(--instinct-bg); border-color: var(--instinct-line); color: var(--instinct-ink); }
+.agent-pill[data-member="keyring"].active { background: var(--keyring-bg); border-color: var(--keyring-line); color: var(--keyring-ink); }
+.agent-pill[data-member="cue"].active { background: var(--cue-bg); border-color: var(--cue-line); color: var(--cue-ink); }
 .room-tools { display: inline-flex; gap: 6px; margin-left: auto; }
 .pill {
   border: 1px solid var(--line);
@@ -316,6 +359,8 @@ textarea:focus, select:focus, button:focus-visible {
 
 @media (max-width: 400px) {
   .tab { font-size: 12px; padding: 9px 6px; }
+  .agent-pill { padding: 7px 9px; font-size: 11.5px; }
+  .pills-label { flex-basis: 100%; }
   .bubble-wrap { max-width: 84%; }
   #user-email { max-width: 96px; }
   .composer { gap: 6px; }

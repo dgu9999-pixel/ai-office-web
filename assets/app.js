@@ -1,4 +1,4 @@
-/* AI 비서실 대시보드 — 피클AI · 제미나이 · 메타 뮤즈
+/* AI 비서실 대시보드 — 피클AI · 제미나이 · 카리나(뮤즈) · 인스팅트 · 키링 · Cue
  *
  * 이 파일에는 비밀값이 없다. 주소와 Google 클라이언트 ID만 config.js 에서 읽는다.
  * 세션 토큰은 sessionStorage 에만 두고, 401 이 오면 로그인 화면으로 돌아간다.
@@ -14,21 +14,21 @@
   const EMAIL_KEY = 'ai-office.email';
   const MODE_KEY = 'ai-office.room-mode';
   const TURNS_KEY = 'ai-office.room-turns';
-  const AGENTS_KEY = 'ai-office.room-agents';
+  const MEMBERS_KEY = 'ai-office.room-members';
 
   const SPEAKERS = {
     pickle: { name: '피클AI', initial: '피', cls: 'pickle' },
     gemini: { name: '제미나이', initial: '제', cls: 'gemini' },
-    'agent-room': { name: '메타 뮤즈', initial: '뮤', cls: 'muse' },
-    web: { name: '메타 뮤즈', initial: '뮤', cls: 'muse' },
+    'agent-room': { name: '카리나', initial: '카', cls: 'muse' },
+    web: { name: '카리나', initial: '카', cls: 'muse' },
+    instinct: { name: '인스팅트', initial: '인', cls: 'instinct' },
+    keyring: { name: '키링', initial: '키', cls: 'keyring' },
+    cue: { name: 'Cue', initial: 'C', cls: 'cue' },
   };
 
-  /* 회의 참가자 구성 — 서버(ai-office-relay)가 첫 턴부터 이 순서대로 돌린다. */
-  const AGENTS = {
-    'pickle-gemini': ['pickle', 'gemini'],
-    'pickle-gemini-muse': ['pickle', 'gemini', 'agent-room'],
-    'pickle-muse': ['pickle', 'agent-room'],
-  };
+  /* 회의 참가자 — 서버(ai-office-relay)가 이 목록 순서대로 첫 턴부터 돌린다. 2명 이상. */
+  const MEMBERS = ['pickle', 'gemini', 'agent-room', 'instinct', 'keyring', 'cue'];
+  const DEFAULT_MEMBERS = ['pickle', 'gemini'];
 
   const DESK_POLL_MS = 25000;
   const ROOM_POLL_MS = 28000;
@@ -39,7 +39,7 @@
     acked: new Set(),
     mode: 'single',
     turns: 4,
-    agents: 'pickle-gemini',
+    members: DEFAULT_MEMBERS.slice(),
     deskTimer: null,
     roomTimer: null,
     tab: 'desk',
@@ -469,7 +469,13 @@
     state.sending = true;
     ui.roomSend.disabled = true;
 
-    const agents = AGENTS[state.agents] || AGENTS['pickle-gemini'];
+    const agents = state.members.slice();
+    if (state.mode === 'meeting' && agents.length < 2) {
+      ui.roomStatus.textContent = '자동 회의에는 참가자가 2명 이상 필요해요.';
+      state.sending = false;
+      ui.roomSend.disabled = false;
+      return;
+    }
     const body =
       state.mode === 'meeting'
         ? { message: text, source: agents[0], meeting_turns: state.turns, agents }
@@ -521,10 +527,50 @@
     if (ui.agentsWrap) ui.agentsWrap.classList.toggle('hidden', mode !== 'meeting');
   }
 
-  function setAgents(key) {
-    state.agents = AGENTS[key] ? key : 'pickle-gemini';
-    sessionStorage.setItem(AGENTS_KEY, state.agents);
-    ui.agentsPills.forEach((pill) => pill.classList.toggle('active', pill.dataset.agents === state.agents));
+  /* 회의 참가자는 여러 명을 켜고 끈다(2명 미만이면 되돌린다). 서버로는 MEMBERS 순서로 보낸다. */
+  function saveMembers() {
+    sessionStorage.setItem(MEMBERS_KEY, JSON.stringify(state.members));
+  }
+
+  function paintMembers() {
+    ui.agentsPills.forEach((pill) => {
+      const on = state.members.includes(pill.dataset.member);
+      pill.classList.toggle('active', on);
+      pill.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function loadMembers() {
+    let saved = [];
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(MEMBERS_KEY) || '[]');
+      if (Array.isArray(raw)) saved = raw;
+    } catch (error) {
+      saved = [];
+    }
+    if (saved.length < 2) saved = DEFAULT_MEMBERS.slice();
+    state.members = MEMBERS.filter((member) => saved.includes(member));
+    if (state.members.length < 2) state.members = DEFAULT_MEMBERS.slice();
+    paintMembers();
+  }
+
+  function toggleMember(member) {
+    if (!MEMBERS.includes(member)) return;
+    const on = state.members.includes(member);
+    if (on && state.members.length <= 2) {
+      ui.roomStatus.textContent = '자동 회의에는 참가자가 2명 이상 필요해요.';
+      return;
+    }
+    state.members = on
+      ? state.members.filter((value) => value !== member)
+      : MEMBERS.filter((value) => value === member || state.members.includes(value));
+    saveMembers();
+    paintMembers();
+    ui.roomStatus.textContent = `참가자 ${state.members.length}명 · ${meetingMembersLabel()}`;
+  }
+
+  function meetingMembersLabel() {
+    return state.members.map((member) => speakerOf(member).name).join(' + ');
   }
 
   function setTurns(turns) {
@@ -550,7 +596,7 @@
 
   ui.segs.forEach((seg) => seg.addEventListener('click', () => setMode(seg.dataset.mode)));
   ui.pills.forEach((pill) => pill.addEventListener('click', () => setTurns(Number(pill.dataset.turns))));
-  ui.agentsPills.forEach((pill) => pill.addEventListener('click', () => setAgents(pill.dataset.agents)));
+  ui.agentsPills.forEach((pill) => pill.addEventListener('click', () => toggleMember(pill.dataset.member)));
 
   /* 정리·되돌리기는 화면에서만 — 서버 항목은 지우지 않는다. */
   ui.roomClear.addEventListener('click', () => {
@@ -566,7 +612,7 @@
   function boot() {
     setMode(sessionStorage.getItem(MODE_KEY) === 'meeting' ? 'meeting' : 'single');
     setTurns(Number(sessionStorage.getItem(TURNS_KEY)) || 4);
-    setAgents(sessionStorage.getItem(AGENTS_KEY) || 'pickle-gemini');
+    loadMembers();
 
     if (!configReady()) {
       show(ui.setup);
