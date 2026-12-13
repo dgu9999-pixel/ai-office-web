@@ -39,7 +39,28 @@ GitHub → Settings → Pages → Source: **Deploy from a branch** → Branch `m
 - 그 주소를 Render 의 `ALLOWED_ORIGINS` 와 Google Cloud 의 승인된 JavaScript 원본에 같이 넣는다.
 - 정적 파일을 바꾸면 `index.html` 의 `?v=`(styles.css·app.js)를 올려 브라우저 캐시를 피한다(현재 `v=9`).
 
-## 3. 화면 규칙
+## 3. 홈 화면에 앱으로 설치 (PWA)
+
+안드로이드 Chrome·삼성인터넷에서 주소를 열면 **"홈 화면에 추가" / "앱 설치"**가 뜨고,
+설치하면 주소창 없는 앱 화면으로 열린다.
+
+| 파일 | 역할 |
+| --- | --- |
+| `manifest.json` | 이름 `AI 비서실`, `standalone`, 시작 주소 `./`, 테마·배경색 `#fafafa` |
+| `icons/icon-192.png`·`icon-512.png` | 앱 아이콘(9색 점 3×3 — 9명 멤버), `any` |
+| `icons/icon-maskable-512.png` | 안드로이드 마스커블(안전 영역 80%) |
+| `icons/apple-touch-icon.png` | 아이폰 홈 화면용 180px |
+| `sw.js` | 서비스 워커 — 같은 출처만, 네트워크 우선, 오프라인이면 캐시. `/api` 는 통과 |
+
+- `index.html` 머리에 `manifest`·`apple-touch-icon`·`theme-color`·`mobile-web-app-capable` 메타,
+  본문 끝에 서비스 워커 등록(실패해도 화면은 그대로 돈다).
+- 설치 조건(Chrome 기준): manifest + 192·512 아이콘 + `start_url` + `display: standalone` +
+  fetch 를 다루는 서비스 워커. 모두 갖춰 두었다.
+- 아이콘을 다시 만들 때: 3×3 점 9개(피클·제미나이·Groq·오픈라우터·Cohere·카리나·인스팅트·키링·Cue)를
+  밝은 바탕에 얹는다. 바꾼 뒤에는 `index.html` 의 `?v=` 는 그대로 두어도 되지만(서비스 워커가
+  네트워크 우선), 아이콘 파일 이름을 바꾸면 `manifest.json` 도 같이 고친다.
+
+## 4. 화면 규칙
 
 **비서실 지시 탭** — 대상(**피클AI / 제미나이 / Groq (무료 API) / 오픈라우터 (무료 API) /
 Cohere (무료 Trial) / 카리나(뮤즈) / 인스팅트 / 키링 / Cue**)을 고르고 한 번만 질문한다. 25초마다
@@ -79,13 +100,13 @@ Cohere (무료 Trial) / 카리나(뮤즈) / 인스팅트 / 키링 / Cue**)을 �
 대기 중이면 상태줄에 **다음 답변을 기다려요**가 뜨고, 말풍선에는 `Groq가 답을 쓰고 있어요…`
 처럼 누가 쓰는 중인지 나온다.
 
-## 4. 보안
+## 5. 보안
 
 - 세션 토큰은 `sessionStorage` 에만 둔다(탭을 닫으면 사라짐, 최대 24시간).
 - 401(만료·위조)이면 즉시 로그아웃 화면으로 돌아간다.
 - 공개 저장소이므로 프런트엔드에 비밀값이 없다. `config.js` 는 주소와 클라이언트 ID뿐이다.
 
-## 5. 확인
+## 6. 확인
 
 - 390px(모바일) 폭에서 두 탭 모두 잘리지 않는지, 입력창이 하단에 붙는지, 참가자 알약 9개가 잘 접히는지.
 - `config.js` 가 비어 있으면 "설정이 아직 비어 있어요" 화면이 나온다(로그인 버튼 없음).
