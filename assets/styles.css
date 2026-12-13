@@ -25,6 +25,9 @@
   --openrouter-bg: #e6e9ff;
   --openrouter-line: #a3adf6;
   --openrouter-ink: #27296e;
+  --github-gpt-bg: #eef1f5;
+  --github-gpt-line: #9aa7b8;
+  --github-gpt-ink: #1f2937;
   --ink: #1b1d21;
   --muted: #6b7280;
   --line: #e5e7eb;
@@ -184,6 +187,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .avatar.cue { background: var(--cue-bg); color: var(--cue-ink); border: 1px solid var(--cue-line); }
 .avatar.groq { background: var(--groq-bg); color: var(--groq-ink); border: 1px solid var(--groq-line); }
 .avatar.openrouter { background: var(--openrouter-bg); color: var(--openrouter-ink); border: 1px solid var(--openrouter-line); }
+.avatar.github-gpt { background: var(--github-gpt-bg); color: var(--github-gpt-ink); border: 1px solid var(--github-gpt-line); }
 
 .bubble-wrap { display: flex; flex-direction: column; gap: 3px; max-width: min(78%, 380px); }
 .msg.right .bubble-wrap { align-items: flex-end; }
@@ -258,6 +262,14 @@ main { flex: 1; display: flex; min-height: 0; }
   color: var(--openrouter-ink);
   border: 1px solid var(--openrouter-line);
   border-left: 3px solid #6366f1;
+  border-bottom-left-radius: 4px;
+}
+/* GitHub GPT(슬레이트) — 무료 API 멤버 중 마지막 구분색 */
+.bubble.github-gpt {
+  background: var(--github-gpt-bg);
+  color: var(--github-gpt-ink);
+  border: 1px solid var(--github-gpt-line);
+  border-left: 3px solid #475569;
   border-bottom-left-radius: 4px;
 }
 .bubble.waiting { color: var(--muted); font-style: italic; background: #f8f9fa; border: 1px dashed var(--line); }
@@ -358,7 +370,7 @@ textarea:focus, select:focus, button:focus-visible {
 .seg.active { background: #111; color: #fff; }
 
 .pills { display: inline-flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; }
-/* 참가자 알약은 8개라 좁은 화면(390px)에서 여러 줄로 접힌다 */
+/* 참가자 알약은 9개라 좁은 화면(390px)에서 여러 줄로 접힌다 */
 .pills.agents { flex-basis: 100%; row-gap: 6px; align-items: center; }
 .pills-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-right: 2px; }
 .agent-pill { padding: 7px 11px; }
@@ -371,6 +383,7 @@ textarea:focus, select:focus, button:focus-visible {
 .agent-pill[data-member="cue"].active { background: var(--cue-bg); border-color: var(--cue-line); color: var(--cue-ink); }
 .agent-pill[data-member="groq"].active { background: var(--groq-bg); border-color: var(--groq-line); color: var(--groq-ink); }
 .agent-pill[data-member="openrouter"].active { background: var(--openrouter-bg); border-color: var(--openrouter-line); color: var(--openrouter-ink); }
+.agent-pill[data-member="github-gpt"].active { background: var(--github-gpt-bg); border-color: var(--github-gpt-line); color: var(--github-gpt-ink); }
 .room-tools { display: inline-flex; gap: 6px; margin-left: auto; }
 .pill {
   border: 1px solid var(--line);

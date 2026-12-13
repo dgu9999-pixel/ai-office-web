@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>AI 비서실 · 피클 + 제미나이 + Groq + 오픈라우터 + 카리나 + 인스팅트 · 키링 · Cue</title>
-<link rel="stylesheet" href="assets/styles.css?v=7">
+<title>AI 비서실 · 피클 + 제미나이 + Groq + 오픈라우터 + GitHub GPT + 카리나 + 인스팅트 · 키링 · Cue</title>
+<link rel="stylesheet" href="assets/styles.css?v=8">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
 <section id="login-view" class="view hidden">
   <div class="card">
     <p class="brand">🤖 AI 비서실</p>
-    <p class="muted">피클AI · 제미나이 · Groq · 오픈라우터 · 카리나(뮤즈) · 인스팅트 · 키링 · Cue</p>
+    <p class="muted">피클AI · 제미나이 · Groq · 오픈라우터 · GitHub GPT · 카리나(뮤즈) · 인스팅트 · 키링 · Cue</p>
     <div id="gsi-button" class="gsi"></div>
     <p id="login-error" class="error" role="alert"></p>
     <p class="muted small">Google 계정으로 로그인합니다. 세션 토큰은 이 탭에만(최대 24시간) 보관하고 닫으면 사라집니다.</p>
@@ -59,6 +59,7 @@
           <option value="gemini">제미나이</option>
           <option value="groq">Groq (무료 API)</option>
           <option value="openrouter">오픈라우터 (무료 API)</option>
+          <option value="github-gpt">GitHub GPT (무료)</option>
           <option value="web">카리나(뮤즈)</option>
           <option value="instinct">인스팅트</option>
           <option value="keyring">키링</option>
@@ -93,6 +94,7 @@
           <button class="pill agent-pill" type="button" data-member="gemini" aria-pressed="true">제미나이</button>
           <button class="pill agent-pill" type="button" data-member="groq" aria-pressed="false">Groq</button>
           <button class="pill agent-pill" type="button" data-member="openrouter" aria-pressed="false">오픈라우터</button>
+          <button class="pill agent-pill" type="button" data-member="github-gpt" aria-pressed="false">GitHub GPT</button>
           <button class="pill agent-pill" type="button" data-member="agent-room" aria-pressed="false">카리나</button>
           <button class="pill agent-pill" type="button" data-member="instinct" aria-pressed="false">인스팅트</button>
           <button class="pill agent-pill" type="button" data-member="keyring" aria-pressed="false">키링</button>
@@ -114,6 +116,6 @@
 
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="assets/app.js?v=7"></script>
+<script src="assets/app.js?v=8"></script>
 </body>
 </html>

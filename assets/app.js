@@ -1,4 +1,4 @@
-/* AI 비서실 대시보드 — 피클AI · 제미나이 · Groq · 오픈라우터 · 카리나(뮤즈) · 인스팅트 · 키링 · Cue
+/* AI 비서실 대시보드 — 피클AI · 제미나이 · Groq · 오픈라우터 · GitHub GPT · 카리나(뮤즈) · 인스팅트 · 키링 · Cue
  *
  * 이 파일에는 비밀값이 없다. 주소와 Google 클라이언트 ID만 config.js 에서 읽는다.
  * 세션 토큰은 sessionStorage 에만 두고, 401 이 오면 로그인 화면으로 돌아간다.
@@ -21,6 +21,7 @@
     gemini: { name: '제미나이', initial: '제', cls: 'gemini' },
     groq: { name: 'Groq', initial: 'G', cls: 'groq' },
     openrouter: { name: '오픈라우터', initial: '오', cls: 'openrouter' },
+    'github-gpt': { name: 'GitHub GPT', initial: 'G', cls: 'github-gpt' },
     'agent-room': { name: '카리나', initial: '카', cls: 'muse' },
     web: { name: '카리나', initial: '카', cls: 'muse' },
     instinct: { name: '인스팅트', initial: '인', cls: 'instinct' },
@@ -29,10 +30,10 @@
   };
 
   /* 서버가 직접 답하는 멤버(폴링 없음) — 보낸 뒤 빠른 재확인을 걸 대상 */
-  const AUTO_MEMBERS = new Set(['gemini', 'groq', 'openrouter']);
+  const AUTO_MEMBERS = new Set(['gemini', 'groq', 'openrouter', 'github-gpt']);
 
   /* 회의 참가자 — 서버(ai-office-relay)가 이 목록 순서대로 첫 턴부터 돌린다. 2명 이상. */
-  const MEMBERS = ['pickle', 'gemini', 'groq', 'openrouter', 'agent-room', 'instinct', 'keyring', 'cue'];
+  const MEMBERS = ['pickle', 'gemini', 'groq', 'openrouter', 'github-gpt', 'agent-room', 'instinct', 'keyring', 'cue'];
   const DEFAULT_MEMBERS = ['pickle', 'gemini'];
 
   const DESK_POLL_MS = 25000;
@@ -295,7 +296,7 @@
 
   function relayBadge(item, turn, max) {
     const speaker = speakerOf(item.source);
-    // 제미나이·Groq·오픈라우터는 서버가 직접 답하므로 '전달'이 아니라 '답하는 중'이다.
+    // 제미나이·Groq·오픈라우터·GitHub GPT 는 서버가 직접 답하므로 '전달'이 아니라 '답하는 중'이다.
     const auto = AUTO_MEMBERS.has(item.source);
     const label = item.status === 'done'
       ? (auto ? '답변 완료' : '전달 완료')
