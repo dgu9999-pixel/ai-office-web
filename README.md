@@ -43,7 +43,8 @@ GitHub → Settings → Pages → Source: **Deploy from a branch** → Branch `m
 
 **에이전트 채팅방 탭** — 28초마다 `/api/agent-chat/feed` 로 동기화한다. 입력창 위
 `💬 1회 질문` / `🤝 자동 회의` 토글, 회의일 때 `4턴 / 6턴 / 8턴` 알약(기본 4턴)이 나오고
-선택은 `sessionStorage` 에 남는다.
+선택은 `sessionStorage` 에 남는다. 오른쪽 `정리` 는 지금 화면을 감추고(서버 기록은 그대로),
+`되돌리기` 는 감춘 대화를 다시 보여 준다 — 둘 다 화면에서만 움직인다.
 
 **3인 구분**
 

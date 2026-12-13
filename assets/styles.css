@@ -283,6 +283,7 @@ textarea:focus, select:focus, button:focus-visible {
 .seg.active { background: #111; color: #fff; }
 
 .pills { display: inline-flex; gap: 6px; }
+.room-tools { display: inline-flex; gap: 6px; margin-left: auto; }
 .pill {
   border: 1px solid var(--line);
   background: var(--card);

@@ -34,6 +34,7 @@
     roomTimer: null,
     tab: 'desk',
     sending: false,
+    clearedAt: null,
   };
 
   const $ = (selector) => document.querySelector(selector);
@@ -58,6 +59,8 @@
     roomInput: $('#room-input'),
     roomSend: $('#room-send'),
     roomStatus: $('#room-status'),
+    roomClear: $('#room-clear'),
+    roomUndo: $('#room-undo'),
     segs: Array.from(document.querySelectorAll('.seg')),
     pillsWrap: $('#turns-pills'),
     pills: Array.from(document.querySelectorAll('.pill')),
@@ -202,6 +205,17 @@
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '';
     return date.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  /* 화면에서만 쓰는 '정리' 기준 시각(서버 값과 같은 모양의 마이크로초 ISO) */
+  function nowMicroIso() {
+    const d = new Date();
+    const pad = (value, width) => String(value).padStart(width, '0');
+    return (
+      `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1, 2)}-${pad(d.getUTCDate(), 2)}` +
+      `T${pad(d.getUTCHours(), 2)}:${pad(d.getUTCMinutes(), 2)}:${pad(d.getUTCSeconds(), 2)}` +
+      `.${pad(d.getUTCMilliseconds() * 1000, 6)}Z`
+    );
   }
 
   function splitMeeting(message) {
@@ -377,10 +391,14 @@
     const atBottom = isAtBottom(node);
     node.innerHTML = '';
 
-    const items = state.room;
+    const items = state.clearedAt
+      ? state.room.filter((item) => String(item.created_at || '') > state.clearedAt)
+      : state.room;
     if (!items.length) {
       node.appendChild(
-        emptyNode('아직 대화가 없어요.\n💬 1회 질문 또는 🤝 자동 회의로 시작해 보세요.')
+        state.clearedAt
+          ? emptyNode('화면을 정리했어요.\n되돌리기를 누르면 다시 보여요.')
+          : emptyNode('아직 대화가 없어요.\n💬 1회 질문 또는 🤝 자동 회의로 시작해 보세요.')
       );
       setStatus(ui.roomStatus, false);
       return;
@@ -491,6 +509,16 @@
 
   ui.segs.forEach((seg) => seg.addEventListener('click', () => setMode(seg.dataset.mode)));
   ui.pills.forEach((pill) => pill.addEventListener('click', () => setTurns(Number(pill.dataset.turns))));
+
+  /* 정리·되돌리기는 화면에서만 — 서버 항목은 지우지 않는다. */
+  ui.roomClear.addEventListener('click', () => {
+    state.clearedAt = nowMicroIso();
+    renderRoom();
+  });
+  ui.roomUndo.addEventListener('click', () => {
+    state.clearedAt = null;
+    renderRoom();
+  });
 
   /* ------------------------------------------------------------ 시작 */
   function boot() {
