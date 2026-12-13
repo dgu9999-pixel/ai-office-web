@@ -1,4 +1,4 @@
-/* AI 비서실 대시보드 — 피클AI · 메타 뮤즈
+/* AI 비서실 대시보드 — 피클AI · 제미나이 · 메타 뮤즈
  *
  * 이 파일에는 비밀값이 없다. 주소와 Google 클라이언트 ID만 config.js 에서 읽는다.
  * 세션 토큰은 sessionStorage 에만 두고, 401 이 오면 로그인 화면으로 돌아간다.
@@ -14,11 +14,20 @@
   const EMAIL_KEY = 'ai-office.email';
   const MODE_KEY = 'ai-office.room-mode';
   const TURNS_KEY = 'ai-office.room-turns';
+  const AGENTS_KEY = 'ai-office.room-agents';
 
   const SPEAKERS = {
     pickle: { name: '피클AI', initial: '피', cls: 'pickle' },
+    gemini: { name: '제미나이', initial: '제', cls: 'gemini' },
     'agent-room': { name: '메타 뮤즈', initial: '뮤', cls: 'muse' },
     web: { name: '메타 뮤즈', initial: '뮤', cls: 'muse' },
+  };
+
+  /* 회의 참가자 구성 — 서버(ai-office-relay)가 첫 턴부터 이 순서대로 돌린다. */
+  const AGENTS = {
+    'pickle-gemini': ['pickle', 'gemini'],
+    'pickle-gemini-muse': ['pickle', 'gemini', 'agent-room'],
+    'pickle-muse': ['pickle', 'agent-room'],
   };
 
   const DESK_POLL_MS = 25000;
@@ -30,6 +39,7 @@
     acked: new Set(),
     mode: 'single',
     turns: 4,
+    agents: 'pickle-gemini',
     deskTimer: null,
     roomTimer: null,
     tab: 'desk',
@@ -63,7 +73,9 @@
     roomUndo: $('#room-undo'),
     segs: Array.from(document.querySelectorAll('.seg')),
     pillsWrap: $('#turns-pills'),
-    pills: Array.from(document.querySelectorAll('.pill')),
+    pills: Array.from(document.querySelectorAll('.pill[data-turns]')),
+    agentsWrap: $('#agents-pills'),
+    agentsPills: Array.from(document.querySelectorAll('.agent-pill')),
   };
 
   /* ------------------------------------------------------------ 설정 확인 */
@@ -266,18 +278,23 @@
     return row;
   }
 
-  function waitingBubble() {
+  function waitingBubble(item) {
+    const speaker = item ? speakerOf(item.source) : null;
+    const label = speaker ? `${speaker.name}가 답을 쓰고 있어요…` : '답변을 쓰고 있어요…';
     const row = el('div', 'msg');
     const wrap = el('div', 'bubble-wrap');
-    wrap.appendChild(el('div', 'bubble waiting', '답변을 쓰고 있어요…'));
+    wrap.appendChild(el('div', 'bubble waiting', label));
     row.appendChild(wrap);
     return row;
   }
 
   function relayBadge(item, turn, max) {
     const speaker = speakerOf(item.source);
-    const label = item.status === 'done' ? '전달 완료' : '전달 중';
-    return el('div', 'relay-badge', `🤝 회의 ${turn}/${max} · ${speaker.name}에게 ${label}`);
+    // 제미나이는 서버가 직접 답하므로 '전달'이 아니라 '답하는 중'이다.
+    const label = item.status === 'done'
+      ? (item.source === 'gemini' ? '답변 완료' : '전달 완료')
+      : (item.source === 'gemini' ? '답하는 중' : '전달 중');
+    return el('div', 'relay-badge', `🤝 회의 ${turn}/${max} · ${speaker.name} ${label}`);
   }
 
   function emptyNode(text) {
@@ -293,6 +310,11 @@
     if (node) node.scrollTop = node.scrollHeight;
   }
 
+  /* 제미나이는 서버가 몇 초 만에 답한다 — 다음 정기 폴링(25초)까지 기다리지 않게 한 번 더 본다. */
+  function pollSoon(task, delays) {
+    delays.forEach((ms) => setTimeout(task, ms));
+  }
+
   function setStatus(node, waiting) {
     if (!node) return;
     node.textContent = waiting ? '다음 답변을 기다려요' : '대기 중인 질문이 없어요';
@@ -301,7 +323,8 @@
   /* ------------------------------------------------------------ 탭 1: 비서실 지시 */
   function deskItems() {
     return state.desk
-      .filter((item) => !item.meeting_id && (item.source === 'web' || item.source === 'pickle'))
+      .filter((item) => !item.meeting_id
+        && (item.source === 'web' || item.source === 'pickle' || item.source === 'gemini'))
       .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   }
 
@@ -320,7 +343,7 @@
     items.forEach((item) => {
       node.appendChild(userBubble(item.message, item.created_at));
       if (item.status === 'done' && item.reply) node.appendChild(agentBubble(item));
-      else node.appendChild(waitingBubble());
+      else node.appendChild(waitingBubble(item));
     });
 
     if (atBottom) requestAnimationFrame(() => scrollToBottom(node));
@@ -377,6 +400,9 @@
       ui.deskInput.value = '';
       renderDesk();
       scrollToBottom(ui.deskThread);
+      if (ui.deskTarget.value === 'gemini') {
+        pollSoon(() => refreshDesk(false), [2500, 6000, 12000]);
+      }
     } catch (error) {
       if (!error.unauthorized) ui.deskStatus.textContent = error.message;
     } finally {
@@ -419,7 +445,7 @@
       }
 
       if (item.status === 'done' && item.reply) node.appendChild(agentBubble(item, parsed));
-      else node.appendChild(waitingBubble());
+      else node.appendChild(waitingBubble(item));
     });
 
     if (atBottom) requestAnimationFrame(() => scrollToBottom(node));
@@ -443,9 +469,10 @@
     state.sending = true;
     ui.roomSend.disabled = true;
 
+    const agents = AGENTS[state.agents] || AGENTS['pickle-gemini'];
     const body =
       state.mode === 'meeting'
-        ? { message: text, source: 'agent-room', meeting_turns: state.turns }
+        ? { message: text, source: agents[0], meeting_turns: state.turns, agents }
         : { message: text, source: 'agent-room', meeting_turns: 1 };
 
     try {
@@ -454,6 +481,9 @@
       ui.roomInput.value = '';
       renderRoom();
       scrollToBottom(ui.roomFeed);
+      if (state.mode === 'meeting' && agents.includes('gemini')) {
+        pollSoon(refreshRoom, [3000, 7000, 14000]);
+      }
     } catch (error) {
       if (!error.unauthorized) ui.roomStatus.textContent = error.message;
     } finally {
@@ -488,6 +518,13 @@
     sessionStorage.setItem(MODE_KEY, mode);
     ui.segs.forEach((seg) => seg.classList.toggle('active', seg.dataset.mode === mode));
     ui.pillsWrap.classList.toggle('hidden', mode !== 'meeting');
+    if (ui.agentsWrap) ui.agentsWrap.classList.toggle('hidden', mode !== 'meeting');
+  }
+
+  function setAgents(key) {
+    state.agents = AGENTS[key] ? key : 'pickle-gemini';
+    sessionStorage.setItem(AGENTS_KEY, state.agents);
+    ui.agentsPills.forEach((pill) => pill.classList.toggle('active', pill.dataset.agents === state.agents));
   }
 
   function setTurns(turns) {
@@ -513,6 +550,7 @@
 
   ui.segs.forEach((seg) => seg.addEventListener('click', () => setMode(seg.dataset.mode)));
   ui.pills.forEach((pill) => pill.addEventListener('click', () => setTurns(Number(pill.dataset.turns))));
+  ui.agentsPills.forEach((pill) => pill.addEventListener('click', () => setAgents(pill.dataset.agents)));
 
   /* 정리·되돌리기는 화면에서만 — 서버 항목은 지우지 않는다. */
   ui.roomClear.addEventListener('click', () => {
@@ -528,6 +566,7 @@
   function boot() {
     setMode(sessionStorage.getItem(MODE_KEY) === 'meeting' ? 'meeting' : 'single');
     setTurns(Number(sessionStorage.getItem(TURNS_KEY)) || 4);
+    setAgents(sessionStorage.getItem(AGENTS_KEY) || 'pickle-gemini');
 
     if (!configReady()) {
       show(ui.setup);

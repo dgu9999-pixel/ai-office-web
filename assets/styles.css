@@ -7,6 +7,9 @@
   --muse-bg: #eae3ff;
   --muse-line: #b79fea;
   --muse-ink: #33255c;
+  --gemini-bg: #e0edff;
+  --gemini-line: #8bbcf7;
+  --gemini-ink: #12365f;
   --ink: #1b1d21;
   --muted: #6b7280;
   --line: #e5e7eb;
@@ -160,6 +163,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .avatar.user { background: #111; color: var(--user); }
 .avatar.pickle { background: var(--pickle-bg); color: var(--pickle-ink); border: 1px solid var(--pickle-line); }
 .avatar.muse { background: var(--muse-bg); color: var(--muse-ink); border: 1px solid var(--muse-line); }
+.avatar.gemini { background: var(--gemini-bg); color: var(--gemini-ink); border: 1px solid var(--gemini-line); }
 
 .bubble-wrap { display: flex; flex-direction: column; gap: 3px; max-width: min(78%, 380px); }
 .msg.right .bubble-wrap { align-items: flex-end; }
@@ -191,6 +195,14 @@ main { flex: 1; display: flex; min-height: 0; }
 .bubble.user { background: var(--user); color: var(--user-ink); border-bottom-right-radius: 4px; }
 .bubble.pickle { background: var(--pickle-bg); color: var(--pickle-ink); border: 1px solid var(--pickle-line); border-bottom-left-radius: 4px; }
 .bubble.muse { background: var(--muse-bg); color: var(--muse-ink); border: 1px solid var(--muse-line); border-bottom-left-radius: 4px; }
+/* 제미나이: 피클(초록)·뮤즈(보라)와 구분되는 파란 계열 */
+.bubble.gemini {
+  background: var(--gemini-bg);
+  color: var(--gemini-ink);
+  border: 1px solid var(--gemini-line);
+  border-left: 3px solid #3b82f6;
+  border-bottom-left-radius: 4px;
+}
 .bubble.waiting { color: var(--muted); font-style: italic; background: #f8f9fa; border: 1px dashed var(--line); }
 
 /* 2턴 이후 중계문: 가운데 한 줄 배지로 접기 */
@@ -285,7 +297,9 @@ textarea:focus, select:focus, button:focus-visible {
 }
 .seg.active { background: #111; color: #fff; }
 
-.pills { display: inline-flex; gap: 6px; }
+.pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.pills.agents { flex-basis: 100%; }
+.agent-pill.active { background: var(--gemini-bg); border-color: var(--gemini-line); color: var(--gemini-ink); }
 .room-tools { display: inline-flex; gap: 6px; margin-left: auto; }
 .pill {
   border: 1px solid var(--line);

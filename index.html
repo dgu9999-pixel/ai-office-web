@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>AI 비서실 · 피클 + 메타 뮤즈</title>
-<link rel="stylesheet" href="assets/styles.css?v=3">
+<title>AI 비서실 · 피클 + 제미나이 + 메타 뮤즈</title>
+<link rel="stylesheet" href="assets/styles.css?v=4">
 </head>
 <body>
 
@@ -27,7 +27,7 @@
 <section id="login-view" class="view hidden">
   <div class="card">
     <p class="brand">🤖 AI 비서실</p>
-    <p class="muted">피클AI · 메타 뮤즈 자동회의</p>
+    <p class="muted">피클AI · 제미나이 · 메타 뮤즈 자동회의</p>
     <div id="gsi-button" class="gsi"></div>
     <p id="login-error" class="error" role="alert"></p>
     <p class="muted small">Google 계정으로 로그인합니다. 세션 토큰은 이 탭에만(최대 24시간) 보관하고 닫으면 사라집니다.</p>
@@ -56,6 +56,7 @@
         <label for="desk-target">대상</label>
         <select id="desk-target">
           <option value="pickle">피클AI</option>
+          <option value="gemini">제미나이</option>
           <option value="web">메타 뮤즈</option>
         </select>
         <span class="muted tiny">1회 질문 · 25초마다 확인</span>
@@ -81,6 +82,11 @@
           <button class="pill" type="button" data-turns="6">6턴</button>
           <button class="pill" type="button" data-turns="8">8턴</button>
         </div>
+        <div id="agents-pills" class="pills agents hidden" role="group" aria-label="회의 참가자">
+          <button class="pill agent-pill" type="button" data-agents="pickle-gemini">피클+제미나이</button>
+          <button class="pill agent-pill" type="button" data-agents="pickle-gemini-muse">피클+제미나이+카리나</button>
+          <button class="pill agent-pill" type="button" data-agents="pickle-muse">피클+카리나</button>
+        </div>
         <span class="room-tools">
           <button id="room-clear" class="ghost" type="button" title="이 화면에서만 감춥니다(서버 기록은 그대로)">정리</button>
           <button id="room-undo" class="ghost" type="button" title="감춘 대화를 다시 보여 줍니다">되돌리기</button>
@@ -97,6 +103,6 @@
 
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>
