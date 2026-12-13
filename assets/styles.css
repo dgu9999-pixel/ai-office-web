@@ -308,12 +308,14 @@ textarea:focus, select:focus, button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  row-gap: 8px;
   align-items: center;
   padding: 8px 0 2px;
 }
 
 .segmented {
   display: inline-flex;
+  flex: 0 0 auto;
   border: 1px solid var(--line);
   border-radius: 999px;
   overflow: hidden;
@@ -322,6 +324,7 @@ textarea:focus, select:focus, button:focus-visible {
 .seg {
   border: 0;
   background: transparent;
+  white-space: nowrap;
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 700;
@@ -331,7 +334,7 @@ textarea:focus, select:focus, button:focus-visible {
 }
 .seg.active { background: #111; color: #fff; }
 
-.pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.pills { display: inline-flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; }
 /* 참가자 알약은 6개라 좁은 화면(390px)에서 두 줄로 접힌다 */
 .pills.agents { flex-basis: 100%; row-gap: 6px; align-items: center; }
 .pills-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-right: 2px; }
