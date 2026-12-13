@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 비서실">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-<link rel="stylesheet" href="assets/styles.css?v=9">
+<link rel="stylesheet" href="assets/styles.css?v=10">
 </head>
 <body>
 
@@ -96,6 +96,7 @@
         </div>
         <div id="turns-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
           <button class="pill" type="button" data-turns="4">4턴</button>
+          <button class="pill" type="button" data-turns="5">5턴</button>
           <button class="pill" type="button" data-turns="6">6턴</button>
           <button class="pill" type="button" data-turns="8">8턴</button>
         </div>
@@ -103,9 +104,9 @@
           <span class="pills-label">참가자</span>
           <button class="pill agent-pill" type="button" data-member="pickle" aria-pressed="true">피클</button>
           <button class="pill agent-pill" type="button" data-member="gemini" aria-pressed="true">제미나이</button>
-          <button class="pill agent-pill" type="button" data-member="groq" aria-pressed="false">Groq</button>
-          <button class="pill agent-pill" type="button" data-member="openrouter" aria-pressed="false">오픈라우터</button>
-          <button class="pill agent-pill" type="button" data-member="cohere" aria-pressed="false">Cohere</button>
+          <button class="pill agent-pill" type="button" data-member="groq" aria-pressed="true">Groq</button>
+          <button class="pill agent-pill" type="button" data-member="openrouter" aria-pressed="true">오픈라우터</button>
+          <button class="pill agent-pill" type="button" data-member="cohere" aria-pressed="true">Cohere</button>
           <button class="pill agent-pill" type="button" data-member="agent-room" aria-pressed="false">카리나</button>
           <button class="pill agent-pill" type="button" data-member="instinct" aria-pressed="false">인스팅트</button>
           <button class="pill agent-pill" type="button" data-member="keyring" aria-pressed="false">키링</button>
@@ -127,7 +128,7 @@
 
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="assets/app.js?v=9"></script>
+<script src="assets/app.js?v=10"></script>
 <script>
   /* PWA: 홈 화면에 추가·앱 설치가 뜨도록 서비스 워커를 등록한다. 실패해도 화면은 그대로 쓴다. */
   if ('serviceWorker' in navigator) {

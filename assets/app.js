@@ -32,9 +32,21 @@
   /* 서버가 직접 답하는 멤버(폴링 없음) — 보낸 뒤 빠른 재확인을 걸 대상 */
   const AUTO_MEMBERS = new Set(['gemini', 'groq', 'openrouter', 'cohere']);
 
-  /* 회의 참가자 — 서버(ai-office-relay)가 이 목록 순서대로 첫 턴부터 돌린다. 2명 이상. */
-  const MEMBERS = ['pickle', 'gemini', 'groq', 'openrouter', 'cohere', 'agent-room', 'instinct', 'keyring', 'cue'];
-  const DEFAULT_MEMBERS = ['pickle', 'gemini'];
+  /* 회의 참가자 — 서버(ai-office-relay)가 이 목록 순서대로 첫 턴부터 돈다. 2명 이상.
+   * 자동 4인방(제미나이·Groq·오픈라우터·Cohere)이 먼저 답하고 피클이 마지막에 전체 결론을 맺는다. */
+  const ORDER = ['gemini', 'groq', 'openrouter', 'cohere', 'agent-room', 'instinct', 'keyring', 'cue', 'pickle'];
+  const MEMBERS = ORDER.slice();
+  const DEFAULT_MEMBERS = ['gemini', 'groq', 'openrouter', 'cohere', 'pickle'];
+  const DEFAULT_TURNS = 5;
+
+  function orderMembers(list) {
+    const want = Array.isArray(list) ? list : [];
+    const rank = (member) => {
+      const index = ORDER.indexOf(member);
+      return index < 0 ? ORDER.length : index;
+    };
+    return MEMBERS.filter((member) => want.includes(member)).sort((a, b) => rank(a) - rank(b));
+  }
 
   const DESK_POLL_MS = 25000;
   const ROOM_POLL_MS = 28000;
@@ -44,7 +56,7 @@
     room: [],
     acked: new Set(),
     mode: 'single',
-    turns: 4,
+    turns: DEFAULT_TURNS,
     members: DEFAULT_MEMBERS.slice(),
     deskTimer: null,
     roomTimer: null,
@@ -556,7 +568,7 @@
       saved = [];
     }
     if (saved.length < 2) saved = DEFAULT_MEMBERS.slice();
-    state.members = MEMBERS.filter((member) => saved.includes(member));
+    state.members = orderMembers(saved);
     if (state.members.length < 2) state.members = DEFAULT_MEMBERS.slice();
     paintMembers();
   }
@@ -570,7 +582,7 @@
     }
     state.members = on
       ? state.members.filter((value) => value !== member)
-      : MEMBERS.filter((value) => value === member || state.members.includes(value));
+      : orderMembers(state.members.concat(member));
     saveMembers();
     paintMembers();
     ui.roomStatus.textContent = `참가자 ${state.members.length}명 · ${meetingMembersLabel()}`;
@@ -618,7 +630,7 @@
   /* ------------------------------------------------------------ 시작 */
   function boot() {
     setMode(sessionStorage.getItem(MODE_KEY) === 'meeting' ? 'meeting' : 'single');
-    setTurns(Number(sessionStorage.getItem(TURNS_KEY)) || 4);
+    setTurns(Number(sessionStorage.getItem(TURNS_KEY)) || DEFAULT_TURNS);
     loadMembers();
 
     if (!configReady()) {

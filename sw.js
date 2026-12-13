@@ -6,7 +6,7 @@
  *  - 오프라인이면 캐시, 화면 이동이면 캐시된 index.html 로 대신한다.
  *  - /api 응답은 캐시하지 않는다.
  */
-const VERSION = 'ai-office-v1';
+const VERSION = 'ai-office-v2';
 const SHELL = [
   './',
   './index.html',
