@@ -498,7 +498,7 @@
     const body =
       state.mode === 'meeting'
         ? { message: text, source: agents[0], meeting_turns: state.turns, agents }
-        : { message: text, source: 'agent-room', meeting_turns: 1 };
+        : { message: text, source: 'gemini', meeting_turns: 1 };
 
     try {
       const data = await api('/api/muse-chat/send', { method: 'POST', body });
@@ -506,7 +506,7 @@
       ui.roomInput.value = '';
       renderRoom();
       scrollToBottom(ui.roomFeed);
-      if (state.mode === 'meeting' && agents.some((member) => AUTO_MEMBERS.has(member))) {
+      if (state.mode === 'single' || (state.mode === 'meeting' && agents.some((member) => AUTO_MEMBERS.has(member)))) {
         pollSoon(refreshRoom, [3000, 7000, 14000]);
       }
     } catch (error) {
