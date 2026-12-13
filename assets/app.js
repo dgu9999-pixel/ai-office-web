@@ -1,4 +1,4 @@
-/* AI 비서실 대시보드 — 피클AI · 제미나이 · 카리나(뮤즈) · 인스팅트 · 키링 · Cue
+/* AI 비서실 대시보드 — 피클AI · 제미나이 · Groq · 오픈라우터 · 카리나(뮤즈) · 인스팅트 · 키링 · Cue
  *
  * 이 파일에는 비밀값이 없다. 주소와 Google 클라이언트 ID만 config.js 에서 읽는다.
  * 세션 토큰은 sessionStorage 에만 두고, 401 이 오면 로그인 화면으로 돌아간다.
@@ -19,6 +19,8 @@
   const SPEAKERS = {
     pickle: { name: '피클AI', initial: '피', cls: 'pickle' },
     gemini: { name: '제미나이', initial: '제', cls: 'gemini' },
+    groq: { name: 'Groq', initial: 'G', cls: 'groq' },
+    openrouter: { name: '오픈라우터', initial: '오', cls: 'openrouter' },
     'agent-room': { name: '카리나', initial: '카', cls: 'muse' },
     web: { name: '카리나', initial: '카', cls: 'muse' },
     instinct: { name: '인스팅트', initial: '인', cls: 'instinct' },
@@ -26,8 +28,11 @@
     cue: { name: 'Cue', initial: 'C', cls: 'cue' },
   };
 
+  /* 서버가 직접 답하는 멤버(폴링 없음) — 보낸 뒤 빠른 재확인을 걸 대상 */
+  const AUTO_MEMBERS = new Set(['gemini', 'groq', 'openrouter']);
+
   /* 회의 참가자 — 서버(ai-office-relay)가 이 목록 순서대로 첫 턴부터 돌린다. 2명 이상. */
-  const MEMBERS = ['pickle', 'gemini', 'agent-room', 'instinct', 'keyring', 'cue'];
+  const MEMBERS = ['pickle', 'gemini', 'groq', 'openrouter', 'agent-room', 'instinct', 'keyring', 'cue'];
   const DEFAULT_MEMBERS = ['pickle', 'gemini'];
 
   const DESK_POLL_MS = 25000;
@@ -290,10 +295,11 @@
 
   function relayBadge(item, turn, max) {
     const speaker = speakerOf(item.source);
-    // 제미나이는 서버가 직접 답하므로 '전달'이 아니라 '답하는 중'이다.
+    // 제미나이·Groq·오픈라우터는 서버가 직접 답하므로 '전달'이 아니라 '답하는 중'이다.
+    const auto = AUTO_MEMBERS.has(item.source);
     const label = item.status === 'done'
-      ? (item.source === 'gemini' ? '답변 완료' : '전달 완료')
-      : (item.source === 'gemini' ? '답하는 중' : '전달 중');
+      ? (auto ? '답변 완료' : '전달 완료')
+      : (auto ? '답하는 중' : '전달 중');
     return el('div', 'relay-badge', `🤝 회의 ${turn}/${max} · ${speaker.name} ${label}`);
   }
 
@@ -310,7 +316,7 @@
     if (node) node.scrollTop = node.scrollHeight;
   }
 
-  /* 제미나이는 서버가 몇 초 만에 답한다 — 다음 정기 폴링(25초)까지 기다리지 않게 한 번 더 본다. */
+  /* 서버가 몇 초 만에 답하는 멤버는 다음 정기 폴링(25초)까지 기다리지 않게 한 번 더 본다. */
   function pollSoon(task, delays) {
     delays.forEach((ms) => setTimeout(task, ms));
   }
@@ -324,7 +330,7 @@
   function deskItems() {
     return state.desk
       .filter((item) => !item.meeting_id
-        && (item.source === 'web' || item.source === 'pickle' || item.source === 'gemini'))
+        && (item.source === 'web' || item.source === 'pickle' || AUTO_MEMBERS.has(item.source)))
       .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   }
 
@@ -400,7 +406,7 @@
       ui.deskInput.value = '';
       renderDesk();
       scrollToBottom(ui.deskThread);
-      if (ui.deskTarget.value === 'gemini') {
+      if (AUTO_MEMBERS.has(ui.deskTarget.value)) {
         pollSoon(() => refreshDesk(false), [2500, 6000, 12000]);
       }
     } catch (error) {
@@ -487,7 +493,7 @@
       ui.roomInput.value = '';
       renderRoom();
       scrollToBottom(ui.roomFeed);
-      if (state.mode === 'meeting' && agents.includes('gemini')) {
+      if (state.mode === 'meeting' && agents.some((member) => AUTO_MEMBERS.has(member))) {
         pollSoon(refreshRoom, [3000, 7000, 14000]);
       }
     } catch (error) {
