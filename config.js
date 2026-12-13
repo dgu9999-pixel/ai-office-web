@@ -8,6 +8,6 @@
  * 공개 저장소에 올라가므로 이 파일은 누구나 읽는다.
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: '여기에_구글_클라이언트_ID.apps.googleusercontent.com',
-  RELAY_BASE_URL: 'https://여기에-render-주소.onrender.com',
+  GOOGLE_CLIENT_ID: '284471387312-1ba8hsnd2qt8jsdbd8l1pgo4l8q4bcf8.apps.googleusercontent.com',
+  RELAY_BASE_URL: 'https://ai-office-relay-lwpt.onrender.com',
 };
